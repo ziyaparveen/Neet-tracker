@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEET Tracker</title>
+<meta name="claude:search" content="A personal NEET UG study tracker for Class 11 and 12 NCERT chapters in Physics, Chemistry and Biology. Tick off notes, MCQs, PYQs, revision and tests for each chapter, watch progress bars, run a full-size Pomodoro timer and keep a weak topics list. Soft morning sky-blue look; similar to a syllabus or habit tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1f8fe; --bg-top:#d9eefc; --card:#ffffff; --sky:#2a85c8; --sky-dk:#1d6aa5; --sky-lt:#e2f1fc;
+  --ink:#1c3347; --ink-soft:#62798c; --line:#d4e6f4; --grad1:#74c0f0; --grad2:#2a85c8;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f2231; --bg-top:#15354b; --card:#17303f; --sky:#3a8fcf; --sky-dk:#8fcbf3; --sky-lt:#1e3d51;
+    --ink:#e3f1fb; --ink-soft:#9bb5c6; --line:#27485c; --grad1:#5db0e8; --grad2:#3a8fcf;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f2231; --bg-top:#15354b; --card:#17303f; --sky:#3a8fcf; --sky-dk:#8fcbf3; --sky-lt:#1e3d51;
+  --ink:#e3f1fb; --ink-soft:#9bb5c6; --line:#27485c; --grad1:#5db0e8; --grad2:#3a8fcf;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px); height:100%;}
+*{box-sizing:border-box;}
+body{margin:0; min-height:100%; background:var(--bg) linear-gradient(180deg,var(--bg-top) 0,var(--bg) 320px) no-repeat; color:var(--ink); font-family:'Manrope',system-ui,sans-serif; -webkit-font-smoothing:antialiased;}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif; font-weight:600; margin:0;}
+.wrap{max-width:880px; margin:0 auto; padding:18px 16px 40px;}
+header.top{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:16px;}
+header.top h1{font-size:1.5rem; color:var(--sky-dk);}
+.pill{font-size:.72rem; color:var(--ink-soft); background:var(--sky-lt); padding:4px 10px; border-radius:20px;}
+nav.tabs{display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; margin-bottom:16px; -webkit-overflow-scrolling:touch;}
+nav.tabs button{flex:0 0 auto; background:var(--card); color:var(--ink-soft); font-family:inherit; font-weight:600; font-size:.85rem; padding:9px 16px; border-radius:12px; cursor:pointer; border:1px solid var(--line);}
+nav.tabs button.active{background:var(--sky); color:#fff; border-color:var(--sky);}
+.card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin-bottom:14px;}
+.progress-row{margin-bottom:14px;}
+.progress-row .lbl{display:flex; justify-content:space-between; font-size:.85rem; margin-bottom:5px; color:var(--ink-soft); font-weight:600;}
+.bar{height:10px; background:var(--sky-lt); border-radius:8px; overflow:hidden;}
+.bar > div{height:100%; background:linear-gradient(90deg,var(--grad1),var(--grad2)); border-radius:8px; transition:width .4s ease;}
+.overall{text-align:center; padding:22px 10px;}
+.overall .cap{color:var(--ink-soft); font-weight:600; font-size:.8rem; letter-spacing:.04em;}
+.overall .big{font-family:'Fraunces',serif; font-size:2.6rem; color:var(--sky-dk); font-weight:600;}
+.overall .big span{font-size:1.2rem;}
+.sec{background:var(--card); border:1px solid var(--line); border-radius:14px; margin-bottom:10px; overflow:hidden;}
+.sec-head{width:100%; display:flex; justify-content:space-between; align-items:center; gap:10px; border:none; background:transparent; color:var(--ink); font-family:inherit; font-weight:700; font-size:.95rem; padding:14px 16px; cursor:pointer; text-align:left;}
+.sec-meta{font-size:.74rem; color:var(--ink-soft); font-weight:600; display:flex; align-items:center; gap:8px; white-space:nowrap;}
+.chev{display:inline-block; transition:transform .2s; font-size:1rem;}
+.chev.open{transform:rotate(180deg);}
+.chapter-list{display:flex; flex-direction:column; gap:8px; padding:0 12px 12px;}
+.chap{border:1px solid var(--line); border-radius:12px; padding:10px 12px;}
+.chap .ch-name{font-weight:600; font-size:.92rem;}
+.chap .ch-meta{font-size:.72rem; color:var(--ink-soft);}
+.toggles{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;}
+.toggles button{border:1px solid var(--line); background:var(--bg); color:var(--ink-soft); font-family:inherit; font-size:.72rem; font-weight:600; padding:6px 10px; border-radius:9px; cursor:pointer;}
+.toggles button.on{background:var(--sky); color:#fff; border-color:var(--sky);}
+.empty{color:var(--ink-soft); font-size:.88rem; text-align:center; padding:18px 0;}
+select,input[type=text],input[type=number],input[type=date],textarea{font-family:inherit; border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:10px; padding:9px 11px; font-size:.9rem; width:100%;}
+button.primary{background:var(--sky); color:#fff; border:none; font-family:inherit; font-weight:700; font-size:.9rem; padding:11px 16px; border-radius:12px; cursor:pointer;}
+button.ghost{background:transparent; color:var(--sky-dk); border:1px solid var(--sky); font-family:inherit; font-weight:600; font-size:.85rem; padding:9px 14px; border-radius:12px; cursor:pointer;}
+.pomo-card{min-height:calc(100vh - 200px); min-height:calc(100dvh - 200px); display:flex; flex-direction:column; justify-content:center; padding:22px 18px;}
+.timer-face{text-align:center; padding:10px 0;}
+.timer-face .time{font-family:'Fraunces',serif; font-size:clamp(4.6rem,27vw,11rem); line-height:1.05; color:var(--sky-dk); font-variant-numeric:tabular-nums;}
+.timer-face .mode{font-size:1rem; color:var(--ink-soft); font-weight:700; text-transform:uppercase; letter-spacing:.1em; margin-bottom:6px;}
+.timer-btns{display:flex; gap:12px; justify-content:center; margin:22px 0 18px;}
+.timer-btns button{padding:16px 38px; font-size:1.05rem; border-radius:16px;}
+.weak-item{display:flex; align-items:center; justify-content:space-between; gap:8px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:8px;}
+.weak-item .x{cursor:pointer; color:var(--ink-soft); font-weight:700; border:none; background:none; font-size:1rem;}
+.row{display:flex; gap:8px;}
+.target-box{display:flex; align-items:center; gap:14px;}
+.target-box .num{font-family:'Fraunces',serif; font-size:1.8rem; color:var(--sky-dk);}
+.footer-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;}
+label.small{font-size:.78rem; color:var(--ink-soft); font-weight:600; display:block; margin-bottom:6px;}
+.period-select{display:flex; gap:4px; background:var(--sky-lt); border-radius:12px; padding:4px; margin-bottom:14px;}
+.period-select button{flex:1; border:none; background:transparent; color:var(--ink-soft); font-family:inherit; font-weight:700; font-size:.8rem; padding:8px 4px; border-radius:9px; cursor:pointer;}
+.period-select button.active{background:var(--sky); color:#fff;}
+.stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;}
+.stat-box{background:var(--sky-lt); border-radius:12px; padding:12px 14px;}
+.stat-box .v{font-family:'Fraunces',serif; font-size:1.5rem; color:var(--sky-dk); font-weight:600;}
+.stat-box .l{font-size:.72rem; color:var(--ink-soft); font-weight:600; margin-top:2px;}
+.week-chart{display:flex; align-items:flex-end; gap:8px; height:120px; margin:14px 0 6px;}
+.week-chart .col{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;}
+.week-chart .pair{display:flex; align-items:flex-end; gap:3px; width:100%; height:100%;}
+.week-chart .fill{flex:1; border-radius:5px 5px 2px 2px; min-height:3px;}
+.week-chart .f1{background:var(--grad2);} .week-chart .f2{background:var(--grad1);}
+.week-chart .dlabel{font-size:.68rem; color:var(--ink-soft); margin-top:6px; font-weight:600;}
+.legend{display:flex; gap:14px; font-size:.72rem; color:var(--ink-soft); font-weight:600; margin-top:8px;}
+.legend i{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px;}
+.msg{margin-top:12px; font-size:.85rem; color:var(--sky-dk); font-weight:600;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>NEET Tracker</h1>
+    <span class="pill" id="todayPill"></span>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="dashboard" class="active">Dashboard</button>
+    <button data-tab="syllabus">Syllabus</button>
+    <button data-tab="pomodoro">Pomodoro</button>
+    <button data-tab="insights">Insights</button>
+    <button data-tab="weak">Weak Topics</button>
+    <button data-tab="backup">Backup</button>
+  </nav>
+
+  <section id="tab-dashboard"></section>
+  <section id="tab-syllabus" style="display:none"></section>
+  <section id="tab-pomodoro" style="display:none"></section>
+  <section id="tab-insights" style="display:none"></section>
+  <section id="tab-weak" style="display:none"></section>
+  <section id="tab-backup" style="display:none"></section>
+</div>
+
+<script>
+const SYLLABUS = {
+  Physics: {
+    11: ["Physical World","Units and Measurements","Motion in a Straight Line","Motion in a Plane","Laws of Motion","Work, Energy and Power","System of Particles and Rotational Motion","Gravitation","Mechanical Properties of Solids","Mechanical Properties of Fluids","Thermal Properties of Matter","Thermodynamics","Kinetic Theory","Oscillations","Waves"],
+    12: ["Electric Charges and Fields","Electrostatic Potential and Capacitance","Current Electricity","Moving Charges and Magnetism","Magnetism and Matter","Electromagnetic Induction","Alternating Current","Electromagnetic Waves","Ray Optics and Optical Instruments","Wave Optics","Dual Nature of Radiation and Matter","Atoms","Nuclei","Semiconductor Electronics"]
+  },
+  Chemistry: {
+    11: ["Some Basic Concepts of Chemistry","Structure of Atom","Classification of Elements and Periodicity","Chemical Bonding and Molecular Structure","States of Matter","Thermodynamics","Equilibrium","Redox Reactions","Hydrogen","The s-Block Elements","The p-Block Elements (Group 13 & 14)","Organic Chemistry – Basic Principles","Hydrocarbons","Environmental Chemistry"],
+    12: ["Solid State","Solutions","Electrochemistry","Chemical Kinetics","Surface Chemistry","Isolation of Elements","The p-Block Elements","The d and f Block Elements","Coordination Compounds","Haloalkanes and Haloarenes","Alcohols, Phenols and Ethers","Aldehydes, Ketones and Carboxylic Acids","Amines","Biomolecules","Polymers","Chemistry in Everyday Life"]
+  },
+  Biology: {
+    11: ["The Living World","Biological Classification","Plant Kingdom","Animal Kingdom","Morphology of Flowering Plants","Anatomy of Flowering Plants","Structural Organisation in Animals","Cell: The Unit of Life","Biomolecules","Cell Cycle and Cell Division","Transport in Plants","Mineral Nutrition","Photosynthesis in Higher Plants","Respiration in Plants","Plant Growth and Development","Digestion and Absorption","Breathing and Exchange of Gases","Body Fluids and Circulation","Excretory Products and their Elimination","Locomotion and Movement","Neural Control and Coordination","Chemical Coordination and Integration"],
+    12: ["Sexual Reproduction in Flowering Plants","Human Reproduction","Reproductive Health","Principles of Inheritance and Variation","Molecular Basis of Inheritance","Evolution","Human Health and Disease","Microbes in Human Welfare","Biotechnology: Principles and Processes","Biotechnology and its Applications","Organisms and Populations","Ecosystem","Biodiversity and Conservation"]
+  }
+};
+const STATUS_KEYS = ["notes","mcq","pyq","revision","test"];
+const STATUS_LABELS = {notes:"Notes", mcq:"MCQ", pyq:"PYQs", revision:"Revision", test:"Test"};
+
+const CHAPTERS = [], SECTIONS = [];
+Object.keys(SYLLABUS).forEach(subj=>{
+  [11,12].forEach(cls=>{
+    SECTIONS.push({key:`${subj}_${cls}`, subject:subj, cls:cls});
+    SYLLABUS[subj][cls].forEach((name,i)=> CHAPTERS.push({id:`${subj}_${cls}_${i}`, subject:subj, cls:cls, name:name}));
+  });
+});
+
+// ---------- storage ----------
+const LS_PROGRESS = "neetTracker_progress";
+const LS_WEAK = "neetTracker_weak";
+const LS_TARGET = "neetTracker_target";
+const LS_COMPLETIONS = "neetTracker_completions"; // {date:[chapterId]} chapters fully done
+const LS_REVLOG = "neetTracker_revlog";           // {date:[chapterId]} revisions ticked
+const LS_EXAM = "neetTracker_examdate";
+
+function load(key, fallback){ try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; } }
+function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+let progress = load(LS_PROGRESS, {});
+let weakTopics = load(LS_WEAK, []);
+let target = load(LS_TARGET, {date:null, target:4, done:0});
+let completions = load(LS_COMPLETIONS, {});
+let revLog = load(LS_REVLOG, {});
+let examDate = load(LS_EXAM, null);
+if(target.target === 10){ target.target = 4; save(LS_TARGET, target); }
+
+function ymd(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function todayStr(){ return ymd(new Date()); }
+function dateOffset(n){ const d=new Date(); d.setDate(d.getDate()+n); return ymd(d); }
+function ensureTargetDay(){
+  if(target.date !== todayStr()){ target.date = todayStr(); target.done = 0; save(LS_TARGET, target); }
+}
+ensureTargetDay();
+
+function getStatus(id){ return progress[id] || {notes:false,mcq:false,pyq:false,revision:false,test:false}; }
+function logAdd(log, key, d, id){ if(!log[d]) log[d]=[]; if(!log[d].includes(id)) log[d].push(id); save(key, log); }
+function logDel(log, key, d, id){ if(log[d]){ log[d] = log[d].filter(x=>x!==id); save(key, log); } }
+function setStatus(id, key, val){
+  const s = getStatus(id);
+  const wasOn = s[key], wasFull = STATUS_KEYS.every(k=>s[k]);
+  s[key] = val; progress[id] = s; save(LS_PROGRESS, progress);
+  const d = todayStr();
+  if(val && !wasOn){ ensureTargetDay(); target.done++; save(LS_TARGET, target); }
+  if(key==="revision"){ val ? logAdd(revLog, LS_REVLOG, d, id) : logDel(revLog, LS_REVLOG, d, id); }
+  const isFull = STATUS_KEYS.every(k=>s[k]);
+  if(isFull && !wasFull) logAdd(completions, LS_COMPLETIONS, d, id);
+  if(!isFull && wasFull) logDel(completions, LS_COMPLETIONS, d, id);
+}
+function pctOf(id){ const s=getStatus(id); return STATUS_KEYS.filter(k=>s[k]).length/STATUS_KEYS.length; }
+function subjectCompletion(subj){ const c=CHAPTERS.filter(x=>x.subject===subj); return c.reduce((a,x)=>a+pctOf(x.id),0)/c.length; }
+function overallCompletion(){ return CHAPTERS.reduce((a,x)=>a+pctOf(x.id),0)/CHAPTERS.length; }
+
+// ---------- tabs ----------
+const tabs = ["dashboard","syllabus","pomodoro","insights","weak","backup"];
+document.querySelectorAll("nav.tabs button").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    tabs.forEach(t=> document.getElementById("tab-"+t).style.display = (t===btn.dataset.tab? "" : "none"));
+    if(btn.dataset.tab==="dashboard") renderDashboard();
+    if(btn.dataset.tab==="insights") renderInsights();
+    window.scrollTo(0,0);
+  });
+});
+
+// ---------- Dashboard ----------
+function renderDashboard(){
+  const el = document.getElementById("tab-dashboard");
+  const overall = Math.round(overallCompletion()*100);
+  ensureTargetDay();
+  let html = `<div class="card overall">
+    <div class="cap">OVERALL NEET SYLLABUS</div>
+    <div class="big">${overall}<span>%</span></div>
+    <div class="bar" style="margin-top:10px;"><div style="width:${overall}%"></div></div>
+  </div>
+  <div class="card"><h3 style="margin-bottom:12px; font-size:1.05rem;">Subject-wise progress</h3>`;
+  Object.keys(SYLLABUS).forEach(subj=>{
+    const p = Math.round(subjectCompletion(subj)*100);
+    html += `<div class="progress-row"><div class="lbl"><span>${subj}</span><span>${p}%</span></div><div class="bar"><div style="width:${p}%"></div></div></div>`;
+  });
+  html += `</div>
+  <div class="card">
+    <h3 style="margin-bottom:10px; font-size:1.05rem;">Daily target</h3>
+    <div class="target-box">
+      <div class="num">${target.done} / ${target.target}</div>
+      <div style="flex:1">
+        <label class="small">Tasks completed today vs your target</label>
+        <div class="bar"><div style="width:${Math.min(100, Math.round(target.done/Math.max(1,target.target)*100))}%"></div></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px; align-items:center;">
+      <input type="number" min="1" id="targetInput" value="${target.target}" style="max-width:110px;">
+      <button class="ghost" id="setTargetBtn">Set target</button>
+    </div>
+  </div>`;
+  el.innerHTML = html;
+  document.getElementById("setTargetBtn").addEventListener("click",()=>{
+    const v = parseInt(document.getElementById("targetInput").value,10);
+    if(v>0){ target.target = v; save(LS_TARGET, target); renderDashboard(); }
+  });
+}
+
+// ---------- Syllabus (search + collapsible sections) ----------
+let searchQ = "";
+const openSections = new Set();
+function renderSyllabus(){
+  const el = document.getElementById("tab-syllabus");
+  el.innerHTML = `<div class="card" style="padding:12px;"><input type="text" id="chapSearch" placeholder="Search chapter name…" autocomplete="off"></div><div id="syllList"></div>`;
+  const inp = document.getElementById("chapSearch");
+  inp.value = searchQ;
+  inp.addEventListener("input",()=>{ searchQ = inp.value.trim().toLowerCase(); renderSyllabusList(); });
+  document.getElementById("syllList").addEventListener("click",e=>{
+    const tb = e.target.closest(".toggles button");
+    if(tb){ setStatus(tb.dataset.id, tb.dataset.key, !getStatus(tb.dataset.id)[tb.dataset.key]); renderSyllabusList(); return; }
+    const sh = e.target.closest(".sec-head");
+    if(sh && !searchQ){
+      const k = sh.dataset.sec;
+      openSections.has(k) ? openSections.delete(k) : openSections.add(k);
+      renderSyllabusList();
+    }
+  });
+  renderSyllabusList();
+}
+function renderSyllabusList(){
+  let html = "", any = false;
+  SECTIONS.forEach(sec=>{
+    const names = SYLLABUS[sec.subject][sec.cls];
+    const items = names.map((name,i)=>({name, id:`${sec.key}_${i}`})).filter(x=>!searchQ || x.name.toLowerCase().includes(searchQ));
+    if(!items.length) return;
+    any = true;
+    const open = searchQ ? true : openSections.has(sec.key);
+    const avg = Math.round(names.reduce((a,_,i)=>a+pctOf(`${sec.key}_${i}`),0)/names.length*100);
+    html += `<div class="sec"><button class="sec-head" data-sec="${sec.key}"><span>Class ${sec.cls} ${sec.subject}</span><span class="sec-meta">${avg}% · ${names.length} chapters <span class="chev ${open?"open":""}">▾</span></span></button>`;
+    if(open){
+      html += `<div class="chapter-list">` + items.map(x=>{
+        const s = getStatus(x.id), pct = Math.round(pctOf(x.id)*100);
+        return `<div class="chap"><div class="ch-name">${esc(x.name)}</div><div class="ch-meta">${pct}% complete</div>
+          <div class="toggles">${STATUS_KEYS.map(k=>`<button data-id="${x.id}" data-key="${k}" class="${s[k]?"on":""}">${STATUS_LABELS[k]}</button>`).join("")}</div></div>`;
+      }).join("") + `</div>`;
+    }
+    html += `</div>`;
+  });
+  document.getElementById("syllList").innerHTML = any ? html : `<div class="card empty">No chapters match “${esc(searchQ)}”.</div>`;
+}
+
+// ---------- Pomodoro (full size, timestamp-based) ----------
+const DUR = {study:25*60, break:5*60};
+let pomo = {mode:"study", remaining:DUR.study, running:false, chapterId:CHAPTERS[0].id, timer:null, endAt:0};
+function fmt(s){ return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; }
+function renderPomodoro(){
+  const el = document.getElementById("tab-pomodoro");
+  el.innerHTML = `<div class="card pomo-card">
+    <label class="small">Studying chapter</label>
+    <select id="chapSelect">${CHAPTERS.map(c=>`<option value="${c.id}" ${c.id===pomo.chapterId?"selected":""}>${c.subject} · ${esc(c.name)}</option>`).join("")}</select>
+    <div class="timer-face">
+      <div class="mode" id="pMode"></div>
+      <div class="time" id="pTime"></div>
+    </div>
+    <div class="bar" style="height:8px;"><div id="pBar" style="width:0%"></div></div>
+    <div class="timer-btns">
+      <button class="primary" id="startBtn">${pomo.running?"Pause":"Start"}</button>
+      <button class="ghost" id="resetBtn">Reset</button>
+    </div>
+  </div>`;
+  document.getElementById("chapSelect").addEventListener("change",e=>{ pomo.chapterId = e.target.value; });
+  document.getElementById("startBtn").addEventListener("click",toggleTimer);
+  document.getElementById("resetBtn").addEventListener("click",()=>{
+    clearInterval(pomo.timer); pomo.running=false; pomo.mode="study"; pomo.remaining=DUR.study; renderPomodoro();
+  });
+  paintTimer();
+}
+function paintTimer(){
+  const t=document.getElementById("pTime"); if(!t) return;
+  t.textContent = fmt(pomo.remaining);
+  document.getElementById("pMode").textContent = pomo.mode==="study" ? "Study session · 25 min" : "Break · 5 min";
+  document.getElementById("pBar").style.width = Math.round((1-pomo.remaining/DUR[pomo.mode])*100)+"%";
+}
+function tick(){
+  let rem = Math.ceil((pomo.endAt-Date.now())/1000);
+  while(rem<=0){
+    pomo.mode = pomo.mode==="study" ? "break" : "study";
+    pomo.endAt += DUR[pomo.mode]*1000;
+    rem = Math.ceil((pomo.endAt-Date.now())/1000);
+  }
+  pomo.remaining = rem; paintTimer();
+}
+function toggleTimer(){
+  if(pomo.running){ tick(); clearInterval(pomo.timer); pomo.running=false; }
+  else { pomo.running=true; pomo.endAt=Date.now()+pomo.remaining*1000; pomo.timer=setInterval(tick,250); }
+  renderPomodoro();
+}
+
+// ---------- Insights (chapters done + revisions done) ----------
+let insightsPeriod = "day";
+function countOn(log, dates){ return dates.reduce((s,d)=>s+(log[d]||[]).length,0); }
+function last7(){ const a=[]; for(let i=6;i>=0;i--) a.push(dateOffset(-i)); return a; }
+function monthDays(log){ const p=todayStr().slice(0,7); return Object.keys(log).filter(d=>d.startsWith(p)); }
+function renderInsights(){
+  const el = document.getElementById("tab-insights");
+  const total = CHAPTERS.length;
+  let body = "";
+  if(insightsPeriod==="day"){
+    const d=[todayStr()], c=countOn(completions,d), r=countOn(revLog,d);
+    body = `<div class="stat-grid">
+      <div class="stat-box"><div class="v">${c}</div><div class="l">Chapters done today</div></div>
+      <div class="stat-box"><div class="v">${r}</div><div class="l">Revisions done today</div></div></div>
+      <div class="stat-box"><div class="v">${(c/total*100).toFixed(1)}%</div><div class="l">Of full syllabus completed today</div></div>`;
+  } else if(insightsPeriod==="week"){
+    const days = last7();
+    const cs = days.map(d=>countOn(completions,[d])), rs = days.map(d=>countOn(revLog,[d]));
+    const mx = Math.max(1,...cs,...rs);
+    body = `<div class="stat-grid">
+      <div class="stat-box"><div class="v">${cs.reduce((a,b)=>a+b,0)}</div><div class="l">Chapters done (7 days)</div></div>
+      <div class="stat-box"><div class="v">${rs.reduce((a,b)=>a+b,0)}</div><div class="l">Revisions done (7 days)</div></div></div>
+      <div class="week-chart">${days.map((d,i)=>{
+        const lbl = new Date(d+"T00:00:00").toLocaleDateString(undefined,{weekday:"narrow"});
+        return `<div class="col"><div class="pair"><div class="fill f1" style="height:${cs[i]?Math.max(8,cs[i]/mx*100):2}%"></div><div class="fill f2" style="height:${rs[i]?Math.max(8,rs[i]/mx*100):2}%"></div></div><div class="dlabel">${lbl}</div></div>`;
+      }).join("")}</div>
+      <div class="legend"><span><i style="background:var(--grad2)"></i>Chapters</span><span><i style="background:var(--grad1)"></i>Revisions</span></div>`;
+  } else if(insightsPeriod==="month"){
+    const c=countOn(completions,monthDays(completions)), r=countOn(revLog,monthDays(revLog));
+    const rate = Math.round(CHAPTERS.filter(x=>getStatus(x.id).revision).length/total*100);
+    body = `<div class="stat-grid">
+      <div class="stat-box"><div class="v">${c}</div><div class="l">Chapters done this month</div></div>
+      <div class="stat-box"><div class="v">${r}</div><div class="l">Revisions done this month</div></div></div>
+      <div class="progress-row" style="margin-top:14px;"><div class="lbl"><span>Revision completion (all chapters)</span><span>${rate}%</span></div><div class="bar"><div style="width:${rate}%"></div></div></div>`;
+  } else {
+    const overall = Math.round(overallCompletion()*100);
+    let left = null;
+    if(examDate) left = Math.ceil((new Date(examDate+"T00:00:00") - new Date(todayStr()+"T00:00:00"))/86400000);
+    body = `<label class="small">Your NEET exam date</label>
+      <div class="row" style="margin-bottom:14px;"><input type="date" id="examInput" value="${examDate||""}"><button class="ghost" id="saveExamBtn">Save</button></div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="v">${overall}%</div><div class="l">Total syllabus covered</div></div>
+        <div class="stat-box"><div class="v">${left===null?"—":Math.max(0,left)}</div><div class="l">${left!==null&&left<0?"Exam date passed":"Days to exam"}</div></div></div>
+      <div class="bar"><div style="width:${overall}%"></div></div>`;
+  }
+  el.innerHTML = `<div class="card"><div class="period-select">${[["day","Today"],["week","Week"],["month","Month"],["year","Year"]].map(([p,l])=>`<button data-p="${p}" class="${insightsPeriod===p?"active":""}">${l}</button>`).join("")}</div>${body}</div>`;
+  el.querySelectorAll(".period-select button").forEach(b=> b.addEventListener("click",()=>{ insightsPeriod=b.dataset.p; renderInsights(); }));
+  const eb = document.getElementById("saveExamBtn");
+  if(eb) eb.addEventListener("click",()=>{ examDate = document.getElementById("examInput").value || null; save(LS_EXAM, examDate); renderInsights(); });
+}
+
+// ---------- Weak topics ----------
+function renderWeak(){
+  const el = document.getElementById("tab-weak");
+  el.innerHTML = `<div class="card">
+    <label class="small">Add a weak topic / error note</label>
+    <div class="row"><input type="text" id="weakInput" placeholder="e.g. Thermodynamics – entropy numericals"><button class="primary" id="addWeakBtn">Add</button></div>
+  </div>
+  <div class="card"><h3 style="margin-bottom:10px; font-size:1.05rem;">Focus list (${weakTopics.length})</h3>
+    <div id="weakList">${weakTopics.length ? weakTopics.map((w,i)=>`<div class="weak-item"><span>${esc(w)}</span><button class="x" data-idx="${i}">✕</button></div>`).join("") : '<div class="empty" style="padding:6px 0;">Nothing here yet — add chapters or concepts that need extra revision.</div>'}</div>
+  </div>`;
+  document.getElementById("addWeakBtn").addEventListener("click",addWeak);
+  document.getElementById("weakInput").addEventListener("keydown",e=>{ if(e.key==="Enter") addWeak(); });
+  el.querySelectorAll(".x").forEach(btn=> btn.addEventListener("click",()=>{
+    weakTopics.splice(parseInt(btn.dataset.idx,10),1); save(LS_WEAK, weakTopics); renderWeak();
+  }));
+}
+function addWeak(){
+  const v = document.getElementById("weakInput").value.trim();
+  if(!v) return;
+  weakTopics.push(v); save(LS_WEAK, weakTopics); renderWeak();
+}
+
+// ---------- Backup page ----------
+function renderBackup(msg, jsonText){
+  const el = document.getElementById("tab-backup");
+  el.innerHTML = `<div class="card">
+    <h3 style="font-size:1.05rem; margin-bottom:6px;">Backup &amp; restore</h3>
+    <div style="font-size:.88rem; color:var(--ink-soft);">Download your progress as a .json file, or import one to restore it or move to another device.</div>
+    <div class="footer-actions">
+      <button class="primary" id="backupBtn">⬇ Backup Data</button>
+      <button class="ghost" id="importBtn">⬆ Import Data</button>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+    </div>
+    <div class="msg" id="backupMsg">${msg?esc(msg):""}</div>
+    ${jsonText ? `<label class="small" style="margin-top:12px;">Copy this backup text and save it somewhere safe</label><textarea readonly rows="6" id="jsonOut">${esc(jsonText)}</textarea>` : ""}
+  </div>`;
+  document.getElementById("backupBtn").addEventListener("click",doBackup);
+  document.getElementById("importBtn").addEventListener("click",()=> document.getElementById("importFile").click());
+  document.getElementById("importFile").addEventListener("change",doImport);
+}
+function buildBackup(){
+  return JSON.stringify({app:"neet-tracker", version:2, progress, weakTopics, target, completions, revLog, examDate, exportedAt:new Date().toISOString()}, null, 2);
+}
+async function doBackup(){
+  const text = buildBackup();
+  let dl = null;
+  try{ dl = (window.claude && claude.use) ? await claude.use("downloads") : null; }catch(e){}
+  if(!dl){ renderBackup("Downloads aren’t available in this view, so here is your backup as text.", text); return; }
+  try{
+    await dl.save({filename:`neet-tracker-backup-${todayStr()}.json`, data:text});
+    document.getElementById("backupMsg").textContent = "Backup saved.";
+  }catch(err){
+    document.getElementById("backupMsg").textContent = err && err.code==="declined" ? "Backup cancelled." : "Couldn’t save the file here. Try again, or open this page in a browser.";
+  }
+}
+function doImport(e){
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = evt=>{
+    try{
+      const d = JSON.parse(evt.target.result);
+      if(!d || typeof d!=="object" || !d.progress) throw new Error("bad");
+      progress = d.progress || {};
+      weakTopics = Array.isArray(d.weakTopics) ? d.weakTopics : [];
+      if(d.target && typeof d.target==="object") target = d.target;
+      completions = d.completions || {};
+      revLog = d.revLog || {};
+      examDate = d.examDate || null;
+      save(LS_PROGRESS,progress); save(LS_WEAK,weakTopics); save(LS_TARGET,target);
+      save(LS_COMPLETIONS,completions); save(LS_REVLOG,revLog); save(LS_EXAM,examDate);
+      ensureTargetDay();
+      renderDashboard(); renderSyllabus(); renderWeak(); renderInsights();
+      renderBackup("Data imported successfully.");
+    }catch(err){ renderBackup("Couldn’t read that file — please choose a valid backup .json."); }
+  };
+  reader.readAsText(file);
+}
+
+// ---------- init ----------
+document.getElementById("todayPill").textContent = new Date().toLocaleDateString(undefined,{weekday:"short", month:"short", day:"numeric"});
+renderDashboard(); renderSyllabus(); renderPomodoro(); renderInsights(); renderWeak(); renderBackup();
+</script>
+</body>
+</html>
